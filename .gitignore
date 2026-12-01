@@ -1,0 +1,17 @@
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+.build/
+build/
+dist/
+DerivedData/
+.swiftpm/
+.env
+
+# --- 本项目 ---
+# 第三方 AI skills，可用 skills-lock.json 重新安装
+.claude/
+.agents/
+node_modules/
+project.private.config.json

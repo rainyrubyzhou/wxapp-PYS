@@ -1,0 +1,118 @@
+/* 全局样式：配色与组件沿用小红书小工具版 style.css */
+page {
+  --bg: #f7f2ea;
+  --card: #fffdf9;
+  --ink: #2b2420;
+  --ink-2: #5d524a;
+  --ink-3: #9a8d82;
+  --line: #e9dfd2;
+  --accent: #b5562f;
+  --accent-soft: #f6e3d8;
+  --sage: #5f7a61;
+  --sage-soft: #e3ece2;
+  --gold: #c9962b;
+  --radius: 14px;
+  --tab-h: 56px;
+  height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+}
+view, text, button, input, textarea, scroll-view { box-sizing: border-box; }
+button::after { border: none; }
+button {
+  margin: 0; padding: 0; background: none; border-radius: 0;
+  font-size: inherit; line-height: inherit; color: inherit; text-align: inherit; font-weight: inherit;
+}
+
+/* chip */
+.chip {
+  display: inline-block;
+  padding: 5px 12px;
+  margin-right: 8px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.chip.is-on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.chip-sm { padding: 3px 10px; font-size: 12px; margin-bottom: 6px; }
+.chip-hover { opacity: 0.75; }
+
+/* 按钮 */
+.btn {
+  display: inline-block;
+  padding: 11px 16px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  border: 1px solid transparent;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-ghost { background: var(--card); border-color: var(--line); color: var(--ink-2); }
+.btn-block { display: block; width: 100%; }
+.btn.is-on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-soft); }
+.btn[disabled] { opacity: 0.45; }
+.press { opacity: 0.75; }
+.link-btn { display: block; margin: 16px auto 0; font-size: 12px; color: var(--ink-3); text-decoration: underline; text-align: center; }
+
+/* 分段按钮 */
+.seg { display: flex; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 3px; margin-bottom: 8px; }
+.seg-btn { flex: 1 1 0; min-width: 0; padding: 7px 4px; border-radius: 8px; font-size: 13px; color: var(--ink-2); text-align: center; }
+.seg-btn.is-on { background: var(--accent); color: #fff; font-weight: 600; }
+.seg-small .seg-btn { padding: 5px 4px; font-size: 12px; }
+
+/* 卡片面板 */
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.panel-text { font-size: 14px; color: var(--ink-2); margin-bottom: 12px; }
+.h2 { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+.d-label { font-size: 11px; color: var(--ink-3); letter-spacing: 0.5px; margin-bottom: 4px; }
+.empty { text-align: center; color: var(--ink-3); padding: 28px 0; font-size: 13px; }
+.bar { height: 4px; background: var(--line); border-radius: 2px; margin: 6px 0 14px; overflow: hidden; }
+.bar-fill { height: 100%; width: 0; background: var(--accent); transition: width 0.3s; }
+
+/* 经文条目 */
+.sutra-item {
+  display: flex;
+  align-items: flex-start;
+  padding: 12px;
+  margin-bottom: 8px;
+  background: var(--card);
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+}
+.sutra-no { flex: 0 0 auto; min-width: 42px; font-size: 13px; font-weight: 700; color: var(--accent); padding-top: 1px; }
+.sutra-main { flex: 1 1 auto; min-width: 0; }
+.sutra-sa { font-size: 14px; color: var(--ink); font-style: italic; word-break: break-word; }
+.sutra-zh { font-size: 13px; color: var(--ink-2); margin-top: 3px; }
+.sutra-zh.is-missing { color: var(--ink-3); }
+.sutra-flags { flex: 0 0 auto; margin-left: 8px; font-size: 13px; color: var(--gold); }
+.flag-learned { color: var(--sage); margin-left: 4px; }
+
+/* 解析卡片（测验） */
+.quiz-explain { font-size: 13px; color: var(--ink-2); margin: 4px 0 12px; padding: 10px 12px; background: var(--bg); border-radius: 12px; }
+.ex-head { font-weight: 700; margin-bottom: 4px; }
+.ex-head.is-right { color: var(--sage); }
+.ex-head.is-wrong { color: #a8402e; }
+.ex-body { line-height: 1.65; }
+.ex-b { color: var(--ink); font-weight: 700; margin-right: 4px; }
+.ex-links { margin-top: 8px; }
+.ex-links .chip { margin-bottom: 4px; }
+
+/* 横屏：底部 tab 栏更矮 */
+@media (orientation: landscape) {
+  page { --tab-h: 44px; }
+}

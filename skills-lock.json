@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "skills": {
+    "cloudbase": {
+      "source": "tencentcloudbase/cloudbase-skills",
+      "sourceType": "github",
+      "skillPath": "skills/cloudbase/SKILL.md",
+      "computedHash": "876377a376fc33844f4f51613d67684a7284b850a8e6c92a30f0f62577d352a8"
+    },
+    "wechat-devtools": {
+      "source": "WaterTian/wechat-devtools-mcp",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/wechat-devtools/SKILL.md",
+      "computedHash": "73349d35dadf6de3261d43a070ac35f2a1e3bfaa4f7324cefac4a4d08eb2bd6a"
+    },
+    "wechat-miniprogram-skill": {
+      "source": "gourdbaby/wechat-miniprogram-skill",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "5c3eb452c959d4f02815cdc7030f609948a0df6553b0aa63d491d4c78b1a5d3c"
+    }
+  }
+}

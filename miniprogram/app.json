@@ -1,0 +1,17 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/detail/detail"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#f7f2ea",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "瑜伽经",
+    "backgroundColor": "#f7f2ea",
+    "backgroundTextStyle": "dark",
+    "pageOrientation": "auto"
+  },
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents",
+  "sitemapLocation": "sitemap.json"
+}

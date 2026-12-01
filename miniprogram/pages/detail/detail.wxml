@@ -1,0 +1,102 @@
+<view class="page">
+  <view class="swipe-bar"><text class="swipe-hint">{{L.d_swipe}}</text></view>
+
+  <scroll-view scroll-y class="body" scroll-top="{{scrollTop}}" enhanced show-scrollbar="{{false}}"
+    bindtouchstart="onTouchStart" bindtouchend="onTouchEnd">
+    <view class="body-pad {{slide}}">
+     <view class="cols">
+      <view class="col-sa">
+      <view class="d-no">{{s.id}}</view>
+      <view wx:if="{{s.dev}}" class="d-dev"><text user-select>{{s.dev}}</text></view>
+
+      <!-- 梵文：可点词查看释义 -->
+      <view wx:if="{{words.length}}" class="d-sa d-sa-words">
+        <block wx:for="{{words}}" wx:key="i"><text class="w {{item.on ? 'is-on' : ''}}" data-i="{{item.i}}" bindtap="onWord">{{item.w}}</text><text> </text></block>
+      </view>
+      <view wx:else class="d-sa"><text user-select>{{s.sa}}</text></view>
+
+      <view wx:if="{{gloss}}" class="gloss-card">
+        <view class="gloss-head"><text class="gloss-w">{{gloss.w}}</text><text class="gloss-main">{{gloss.main}}</text></view>
+        <view class="gloss-other">{{gloss.other}}</view>
+        <view wx:if="{{gloss.note}}" class="gloss-note">{{gloss.note}}</view>
+        <view wx:if="{{gloss.term}}" class="gloss-term">{{gloss.term}}</view>
+      </view>
+      <view wx:elif="{{words.length}}" class="w-hint">{{L.w_hint}}</view>
+
+      </view>
+
+      <view class="col-tr">
+      <!-- 译本开关 -->
+      <view wx:if="{{vchips.length}}" class="vtoggle">
+        <view class="d-label">{{L.d_versions}}</view>
+        <view wx:for="{{vchips}}" wx:key="key" class="chip chip-sm {{item.on ? 'is-on' : ''}}" data-key="{{item.key}}" bindtap="onVersion">{{item.short}}</view>
+      </view>
+
+      <!-- 译本卡片 -->
+      <view wx:for="{{blocks}}" wx:key="key"
+        class="d-block {{item.accent ? 'd-block-vi' : ''}} {{item.isZh ? '' : 'd-block-en'}}"
+        hover-class="{{item.cn ? 'press' : 'none'}}" data-key="{{item.key}}" data-has="{{item.cn ? 1 : 0}}" bindtap="onCn">
+        <view class="d-label d-label-row">
+          <text class="d-label-text">{{item.label}}</text>
+          <text wx:if="{{item.cnHint}}" class="cn-hint">{{item.cnHint}}</text>
+          <text class="like-btn {{item.liked ? 'is-on' : ''}}" data-key="{{item.key}}" catchtap="onLike">{{item.liked ? '♥' : '♡'}}</text>
+        </view>
+        <view class="{{item.isZh ? 'd-zh' : 'd-en'}}"><text user-select>{{item.text}}</text></view>
+        <view wx:if="{{item.cn && item.cnOpen}}" class="d-cn">{{item.cn}}<view class="d-cn-note">{{L.cn_note}}</view></view>
+      </view>
+
+      <!-- 注解（辨喜） -->
+      <view wx:if="{{comment}}" class="d-block d-block-cm">
+        <view class="d-label d-label-row">
+          <text class="d-label-text">{{comment.title}}</text>
+          <text wx:if="{{comment.hint}}" class="cn-hint cm-toggle" catchtap="onCmEn">{{comment.hint}}</text>
+        </view>
+        <view wx:for="{{comment.paras}}" wx:key="index" class="cm-p {{comment.isZh ? '' : 'cm-p-en'}}"><text user-select>{{item}}</text></view>
+        <view wx:if="{{comment.isZh}}" class="d-cn-note">{{L.cm_note}}</view>
+        <view wx:if="{{comment.enOpen}}" class="cm-en">
+          <view class="d-label">{{L.cm_enLabel}}</view>
+          <view wx:for="{{comment.enParas}}" wx:key="index" class="cm-p cm-p-en"><text user-select>{{item}}</text></view>
+        </view>
+      </view>
+      <view wx:elif="{{noComment}}" class="cm-none">{{noComment}}</view>
+
+      <view wx:if="{{pending}}" class="d-block"><view class="d-pending">{{pending}}</view></view>
+
+      <view wx:if="{{fbEnabled}}" class="btn btn-ghost btn-block fb-entry" hover-class="press" bindtap="onFbOpen">{{L.fb_btn}}</view>
+
+      <view wx:if="{{related.length}}" class="d-related">
+        <view class="d-label">{{L.d_related}}</view>
+        <view wx:for="{{related}}" wx:key="id" class="chip" hover-class="chip-hover" data-id="{{item.id}}" bindtap="onConcept">{{item.title}}</view>
+      </view>
+      </view>
+     </view>
+    </view>
+  </scroll-view>
+
+  <view class="foot">
+    <view class="btn btn-ghost {{isFirst ? 'is-dim' : ''}}" hover-class="press" bindtap="onPrev">{{L.d_prev}}</view>
+    <view class="btn btn-ghost {{favOn ? 'is-on' : ''}}" hover-class="press" bindtap="onFav">{{favLabel}}</view>
+    <view class="btn btn-ghost {{learnedOn ? 'is-on' : ''}}" hover-class="press" bindtap="onLearned">{{learnedLabel}}</view>
+    <view class="btn btn-ghost {{isLast ? 'is-dim' : ''}}" hover-class="press" bindtap="onNext">{{L.d_next}}</view>
+  </view>
+
+  <!-- 反馈弹窗 -->
+  <view wx:if="{{fbEnabled && fbOpen}}" class="modal" bindtap="onFbCancel" catchtouchmove="noop">
+    <view class="modal-card" catchtap="noop">
+      <view class="modal-title">{{fbTitle}}</view>
+      <view class="seg seg-small">
+        <view class="seg-btn {{fbType === 'fix' ? 'is-on' : ''}}" data-type="fix" bindtap="onFbType">{{L.fb_fix}}</view>
+        <view class="seg-btn {{fbType === 'contribute' ? 'is-on' : ''}}" data-type="contribute" bindtap="onFbType">{{L.fb_contribute}}</view>
+        <view class="seg-btn {{fbType === 'other' ? 'is-on' : ''}}" data-type="other" bindtap="onFbType">{{L.fb_other}}</view>
+      </view>
+      <textarea class="fb-text" value="{{fbText}}" placeholder="{{fbPh}}" placeholder-class="ph" maxlength="500"
+        auto-height="{{false}}" cursor-spacing="120" bindinput="onFbInput" />
+      <view class="fb-count">{{fbText.length}} / 500</view>
+      <view class="fb-note">{{L.fb_note}}</view>
+      <view class="card-actions">
+        <view class="btn btn-ghost" hover-class="press" bindtap="onFbCancel">{{L.fb_cancel}}</view>
+        <view class="btn btn-primary" hover-class="press" bindtap="onFbSave">{{L.fb_save}}</view>
+      </view>
+    </view>
+  </view>
+</view>

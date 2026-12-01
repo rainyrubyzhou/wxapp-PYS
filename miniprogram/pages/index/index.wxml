@@ -1,0 +1,248 @@
+<view class="app">
+  <!-- 顶部：自定义导航，避让胶囊按钮 -->
+  <view class="topbar" style="padding-top: {{navTop}}px;">
+    <view class="topbar-row" style="height: {{navH}}px; padding-right: {{capsuleW}}px;">
+      <text wx:if="{{view !== 'sutras'}}" class="topbar-title">{{title}}</text>
+    </view>
+    <view class="topbar-sub-row">
+      <text class="topbar-sub">{{sub}}</text>
+      <view class="lang-btn" hover-class="press" bindtap="onLang">{{langBtn}}</view>
+    </view>
+  </view>
+
+  <view class="views">
+    <!-- 经文 -->
+    <scroll-view scroll-y class="view {{view === 'sutras' ? 'is-active' : ''}}" scroll-top="{{listTop}}" enhanced show-scrollbar="{{false}}">
+      <view class="view-pad">
+        <scroll-view scroll-x class="chips" enhanced show-scrollbar="{{false}}">
+          <view wx:for="{{chips}}" wx:key="n" class="chip {{filterCh === item.n ? 'is-on' : ''}}" data-ch="{{item.n}}" bindtap="onChip">{{item.label}}</view>
+        </scroll-view>
+        <view class="search">
+          <input type="text" confirm-type="search" placeholder="{{L.search_ph}}" placeholder-class="ph" bindinput="onSearch" />
+        </view>
+        <block wx:for="{{rows}}" wx:key="key">
+          <view wx:if="{{item.head}}" class="chapter-head">{{item.text}}<text class="chapter-count">{{item.count}}</text></view>
+          <view wx:else class="sutra-item" hover-class="press" data-id="{{item.id}}" bindtap="openSutra">
+            <text class="sutra-no">{{item.id}}</text>
+            <view class="sutra-main">
+              <view class="sutra-sa">{{item.sa}}</view>
+              <view class="sutra-zh {{item.missing ? 'is-missing' : ''}}">{{item.txt}}</view>
+            </view>
+            <view class="sutra-flags"><text wx:if="{{item.fav}}">★</text><text wx:if="{{item.learned}}" class="flag-learned">✓</text></view>
+          </view>
+        </block>
+        <view wx:if="{{listEmpty}}" class="empty">{{L.list_empty}}</view>
+      </view>
+    </scroll-view>
+
+    <!-- 概念 -->
+    <scroll-view scroll-y class="view {{view === 'concepts' ? 'is-active' : ''}}" scroll-into-view="{{conceptInto}}" scroll-with-animation enhanced show-scrollbar="{{false}}">
+      <view class="view-pad">
+        <view wx:for="{{concepts}}" wx:key="id" class="concept" id="concept-{{item.id}}">
+          <view class="concept-head" hover-class="press" data-id="{{item.id}}" bindtap="onConceptToggle">
+            <text class="concept-tag">{{item.tag}}</text>
+            <view class="concept-title">{{item.title}}</view>
+            <view class="concept-sum">{{item.summary}}</view>
+          </view>
+          <view wx:if="{{item.open}}" class="concept-body">
+            <view wx:for="{{item.items}}" wx:for-item="it" wx:key="term" class="ci">
+              <text class="ci-term">{{it.term}}</text><text class="ci-zh">{{it.zh}}</text>
+              <view wx:if="{{it.desc}}" class="ci-desc">{{it.desc}}</view>
+            </view>
+            <view wx:if="{{item.refs.length}}" class="refs">
+              <view wx:for="{{item.refs}}" wx:for-item="r" wx:key="*this" class="chip chip-sm" hover-class="chip-hover" data-id="{{r}}" bindtap="openSutra">{{r}}</view>
+            </view>
+          </view>
+        </view>
+        <view class="tail-space"></view>
+      </view>
+    </scroll-view>
+
+    <!-- 闪卡 -->
+    <scroll-view scroll-y class="view {{view === 'cards' ? 'is-active' : ''}}" enhanced show-scrollbar="{{false}}">
+      <view class="view-pad">
+        <view class="seg">
+          <view class="seg-btn {{deck === 'sutra' ? 'is-on' : ''}}" data-deck="sutra" bindtap="onDeck">{{L.deck_sutra}}</view>
+          <view class="seg-btn {{deck === 'term' ? 'is-on' : ''}}" data-deck="term" bindtap="onDeck">{{L.deck_term}}</view>
+          <view class="seg-btn {{deck === 'fav' ? 'is-on' : ''}}" data-deck="fav" bindtap="onDeck">{{L.deck_fav}}</view>
+        </view>
+        <view class="seg seg-small">
+          <view class="seg-btn {{dir === 'sa' ? 'is-on' : ''}}" data-dir="sa" bindtap="onDir">{{L.dir_sa}}</view>
+          <view class="seg-btn {{dir === 'zh' ? 'is-on' : ''}}" data-dir="zh" bindtap="onDir">{{L.dir_zh}}</view>
+        </view>
+        <view class="deck-stats">{{deckStats}}</view>
+        <block wx:if="{{card}}">
+          <view class="card-wrap">
+            <view class="flash {{flipped ? 'is-flipped' : ''}}" bindtap="onFlip">
+              <view class="flash-inner">
+                <view class="flash-face flash-front">
+                  <view wx:if="{{card.ref}}" class="fc-no">{{card.ref}}</view>
+                  <view class="fc-main {{card.frontSa ? 'is-sa' : ''}}">{{card.front}}</view>
+                  <view class="fc-hint">{{L.card_flip}}</view>
+                </view>
+                <view class="flash-face flash-back">
+                  <view wx:if="{{card.ref}}" class="fc-no">{{card.ref}}</view>
+                  <view class="fc-main {{card.frontSa ? '' : 'is-sa'}}">{{card.back}}</view>
+                  <view wx:if="{{card.sub}}" class="fc-sub">{{card.sub}}</view>
+                  <view class="fc-hint">{{card.box}}</view>
+                </view>
+              </view>
+            </view>
+          </view>
+          <view class="card-actions">
+            <view class="btn btn-ghost" hover-class="press" data-ok="0" bindtap="onGrade">{{L.card_again}}</view>
+            <view class="btn btn-primary" hover-class="press" data-ok="1" bindtap="onGrade">{{L.card_good}}</view>
+          </view>
+        </block>
+        <view wx:if="{{cardEmpty}}" class="empty">{{L.card_empty}}</view>
+        <view class="link-btn" bindtap="onDeckReset">{{L.card_reset}}</view>
+      </view>
+    </scroll-view>
+
+    <!-- 测验 -->
+    <scroll-view scroll-y class="view {{view === 'quiz' ? 'is-active' : ''}}" scroll-top="{{quizTop}}" enhanced show-scrollbar="{{false}}">
+      <view class="view-pad">
+        <view wx:if="{{quizMode === 'start'}}" class="panel">
+          <view class="panel-text">{{L.quiz_intro}}</view>
+          <view class="quiz-best">{{quizBest}}</view>
+          <view class="btn btn-primary btn-block" hover-class="press" bindtap="startQuiz">{{L.quiz_go}}</view>
+          <view wx:if="{{quizHistory.length}}" class="history">
+            <view class="d-label">{{L.quiz_recent}}</view>
+            <view wx:for="{{quizHistory}}" wx:key="k" class="history-row"><text>{{item.date}}</text><text>{{item.score}}</text></view>
+          </view>
+        </view>
+
+        <view wx:if="{{quizMode === 'run'}}" class="panel">
+          <view class="quiz-progress"><text>{{quizIdx}}</text><text>{{quizScore}}</text></view>
+          <view class="bar"><view class="bar-fill" style="width: {{quizPct}}%;"></view></view>
+          <view class="quiz-q">{{q.q}}</view>
+          <view class="options">
+            <view wx:for="{{q.opts}}" wx:key="k" class="opt {{item.cls}}" hover-class="{{answered ? 'none' : 'opt-hover'}}" data-k="{{item.k}}" bindtap="onAnswer">{{item.text}}</view>
+          </view>
+          <view wx:if="{{answered}}" class="quiz-explain">
+            <view class="ex-head {{explain.ok ? 'is-right' : 'is-wrong'}}">{{explain.head}}</view>
+            <view wx:if="{{explain.explain}}" class="ex-body"><text class="ex-b">{{L.q_explain}}</text>{{explain.explain}}</view>
+            <view wx:if="{{explain.ref || explain.concept}}" class="ex-links">
+              <view wx:if="{{explain.ref}}" class="chip chip-sm is-on" data-id="{{explain.ref}}" bindtap="openSutra">{{explain.refLabel}}</view>
+              <view wx:if="{{explain.concept}}" class="chip chip-sm" data-concept="{{explain.concept}}" bindtap="onConceptLink">{{L.q_concept}}</view>
+            </view>
+          </view>
+          <view wx:if="{{answered}}" class="btn btn-primary btn-block" hover-class="press" bindtap="onNextQuestion">{{nextLabel}}</view>
+        </view>
+
+        <view wx:if="{{quizMode === 'end'}}" class="panel">
+          <view class="quiz-final">{{quizFinal}}</view>
+          <block wx:if="{{wrong.length}}">
+            <view class="d-label">{{L.quiz_review}}</view>
+            <view wx:for="{{wrong}}" wx:key="k" class="wrong-item">
+              <view>{{item.q}}</view>
+              <view>{{L.quiz_ans}}<text class="b">{{item.right}}</text></view>
+              <view wx:if="{{item.explain}}" class="ex-body"><text class="ex-b">{{L.q_explain}}</text>{{item.explain}}</view>
+              <view wx:if="{{item.ref || item.concept}}" class="ex-links">
+                <view wx:if="{{item.ref}}" class="chip chip-sm is-on" data-id="{{item.ref}}" bindtap="openSutra">{{item.refLabel}}</view>
+                <view wx:if="{{item.concept}}" class="chip chip-sm" data-concept="{{item.concept}}" bindtap="onConceptLink">{{L.q_concept}}</view>
+              </view>
+            </view>
+          </block>
+          <view wx:else class="panel-text">{{L.quiz_perfect}}</view>
+          <view class="btn btn-primary btn-block" hover-class="press" bindtap="startQuiz">{{L.quiz_again}}</view>
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- 我的 -->
+    <scroll-view scroll-y class="view {{view === 'me' ? 'is-active' : ''}}" enhanced show-scrollbar="{{false}}">
+      <view class="view-pad">
+        <view class="panel">
+          <view class="h2">{{L.me_progress}}</view>
+          <view wx:for="{{progress}}" wx:key="n" class="prog-row">
+            <view class="prog-label"><text>{{item.label}}</text><text>{{item.count}}</text></view>
+            <view class="bar"><view class="bar-fill" style="width: {{item.pct}}%;"></view></view>
+          </view>
+          <view class="panel-text">{{meSummary}}</view>
+        </view>
+
+        <view class="panel">
+          <view class="h2">{{L.me_favs}}</view>
+          <view wx:for="{{favRows}}" wx:key="id" class="sutra-item sutra-item-plain" hover-class="press" data-id="{{item.id}}" bindtap="openSutra">
+            <text class="sutra-no">{{item.id}}</text>
+            <view class="sutra-main">
+              <view class="sutra-sa">{{item.sa}}</view>
+              <view class="sutra-zh {{item.missing ? 'is-missing' : ''}}">{{item.txt}}</view>
+            </view>
+            <view class="sutra-flags"><text>★</text><text wx:if="{{item.learned}}" class="flag-learned">✓</text></view>
+          </view>
+          <view wx:if="{{!favRows.length}}" class="empty">{{L.me_favEmpty}}</view>
+        </view>
+
+        <view wx:if="{{fbEnabled}}" class="panel">
+          <view class="h2">{{draftTitle}}</view>
+          <view wx:for="{{drafts}}" wx:key="i" class="draft-item">
+            <view class="draft-head">
+              <text class="sutra-no">{{item.id}}</text>
+              <text class="draft-type">{{item.tag}}</text>
+              <text class="draft-del" data-i="{{item.i}}" bindtap="onDraftDel">{{L.draft_del}}</text>
+            </view>
+            <text class="draft-text" user-select>{{item.text}}</text>
+          </view>
+          <view wx:if="{{!drafts.length}}" class="empty">{{L.draft_empty}}</view>
+          <block wx:else>
+            <view class="fb-note">{{L.draft_note}}</view>
+            <view class="link-btn" bindtap="onDraftClear">{{L.draft_clear}}</view>
+          </block>
+        </view>
+
+        <view class="panel">
+          <view class="h2">{{L.me_likes}}</view>
+          <view wx:for="{{likes}}" wx:key="key" class="like-item" hover-class="press" data-id="{{item.id}}" bindtap="openSutra">
+            <view class="like-head">
+              <text class="sutra-no">{{item.id}}</text>
+              <text class="like-src">{{item.src}}</text>
+              <text class="like-heart">♥</text>
+            </view>
+            <view class="like-text {{item.isEnText ? 'is-en' : ''}}">{{item.text}}</view>
+          </view>
+          <view wx:if="{{!likes.length}}" class="empty">{{L.me_likesEmpty}}</view>
+        </view>
+
+        <view class="panel about">
+          <view class="h2">{{L.me_sources}}</view>
+          <block wx:if="{{!isEn}}">
+            <view class="p">梵文转写：《瑜伽经》原文，按 196 条传本编号（第三章 56 条）；转写参考 Michael Beloved 版本，并对照常见传本校订。</view>
+            <view class="p">天城体原文：取自辨喜《Raja-Yoga》（1896）所附经文，公有领域，文本来自 Wikisource（辨喜本无 4.16，该条只有转写）。</view>
+            <view class="p">中文译文与英文版主译文：本小程序编写，供学习参考，建议对照课程教材阅读。</view>
+            <view class="p">英文版本的“中文对照”：点击英文版本即可展开，由本小程序按各译者的英文逐条译出，用于比较不同译者的理解；并非已出版的中文译本。</view>
+            <view class="p">辨喜英译：Swami Vivekananda, <text class="i">Raja-Yoga</text> (1896)，公有领域，文本来自 Wikisource《The Complete Works of Swami Vivekananda》第 1 卷。</view>
+            <view class="p">其他公有领域英译：J. H. Woods, <text class="i">The Yoga-System of Patañjali</text> (1914)；Rama Prasada, <text class="i">Patanjali's Yoga Sutras with the Commentary of Vyasa</text> (1912)；M. N. Dvivedi, <text class="i">The Yoga-Sutra of Patanjali</text> (1890)。文本取自 Internet Archive 扫描本并人工校订 OCR；方括号内为扫描缺损处的补字。详情页“显示版本”可开关各译本。</view>
+            <view class="p">Johnston 英译：Charles Johnston, <text class="i">The Yoga Sutras of Patanjali: The Book of the Spiritual Man</text> (1912)，公有领域，文本来自 Project Gutenberg #2526。</view>
+            <view class="p">注解：辨喜《Raja-Yoga》（1896）对各条经文的评述，公有领域；中文由本小程序据英文原文逐段译出，供学习参考，建议对照课程教材阅读。辨喜对少数经文没有单独作注，该条不显示注解。</view>
+            <view class="p">延伸阅读（受版权保护，未收录译文）：Raghavan Iyer 译本（Theosophy Trust）、Michael Beloved 译本（International Gita Society），以及陈景圆、艾扬格大师等中文译本。</view>
+            <view class="p">编号：本小程序采用 196 条传本（第三章 56 条）。部分英译本按 195 条或其他分法编号，已逐条对齐；某译本没有单列的经文（如 Woods、Johnston、Dvivedi 无 3.22，Prasada 无 3.20、3.22，辨喜无 4.16），在该条下不显示该译本。</view>
+            <view class="p">英译本按接受度与知名度排序：辨喜 › Woods › Johnston › Prasada › Dvivedi。</view>
+          </block>
+          <block wx:else>
+            <view class="p">Sanskrit transliteration: the original Yoga Sūtras, numbered after the 196-sutra recension (56 sutras in chapter 3); based on Michael Beloved's transliteration and checked against common editions.</view>
+            <view class="p">Devanāgarī: from the sutra text in Swami Vivekananda's <text class="i">Raja-Yoga</text> (1896), public domain, via Wikisource.</view>
+            <view class="p">The main English and Chinese renderings were written for this app as study aids; please read them alongside your course materials.</view>
+            <view class="p">Public-domain English translations (ordered by recognition): Swami Vivekananda (1896, Wikisource); J. H. Woods, <text class="i">The Yoga-System of Patañjali</text> (1914); Rama Prasada (1912); M. N. Dvivedi (1890) — scanned editions from the Internet Archive with OCR corrected by hand, square brackets mark words restored where the scan was damaged; Charles Johnston, <text class="i">The Book of the Spiritual Man</text> (1912, Project Gutenberg #2526). Use “Versions” on a sutra page to show or hide each one.</view>
+            <view class="p">Commentary: from Swami Vivekananda's <text class="i">Raja-Yoga</text> (1896), public domain. The Chinese rendering was written for this app as a study aid. Vivekananda gives no separate commentary on a few sutras; none is shown for those.</view>
+            <view class="p">Further reading (copyrighted, not included): translations by Raghavan Iyer, Michael Beloved and B. K. S. Iyengar.</view>
+            <view class="p">Numbering follows the 196-sutra recension (56 sutras in chapter 3). Translations that number differently were aligned sutra by sutra; where a translator has no separate sutra (Woods, Johnston and Dvivedi lack 3.22, Prasada lacks 3.20 and 3.22, Vivekananda lacks 4.16) that version is simply not shown.</view>
+          </block>
+          <view class="link-btn" bindtap="onResetAll">{{L.me_reset}}</view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 从经文跳到概念后的“返回经文” -->
+  <view wx:if="{{returnSutra && view === 'concepts'}}" class="back-pill" hover-class="press" bindtap="onBackToSutra">{{backLabel}}</view>
+
+  <!-- 底部 tab -->
+  <view class="tabbar">
+    <view wx:for="{{tabs}}" wx:key="key" class="tab {{view === item.key ? 'is-on' : ''}}" data-view="{{item.key}}" bindtap="onTab">
+      <text class="tab-ico">{{item.ico}}</text>
+      <text>{{item.label}}</text>
+    </view>
+  </view>
+</view>
