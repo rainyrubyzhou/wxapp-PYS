@@ -1,13 +1,17 @@
 <div align="center">
   <img src="docs/icon.png" alt="瑜伽经" width="80" height="80">
 
-  <h3 align="center">瑜伽经学习</h3>
+  <h3 align="center">wxapp-PYS 瑜伽经</h3>
 
   <p align="center">
     帕坦伽利《瑜伽经》中英对照学习微信小程序
     <br />
     微信小程序 · 基础库 3.6+
   </p>
+
+  <img src="docs/qrcode.png" alt="小程序码" width="200" height="200">
+
+  <p align="center">微信扫码直接打开</p>
 </div>
 
 ## 简介
